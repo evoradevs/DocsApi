@@ -1,0 +1,27 @@
+services:
+  docsapi-ocr:
+    environment:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:?Defina a chave própria do DocsApi no .env}"
+      OCR_MODELO: "${OCR_MODELO:-claude-opus-5}"
+      OCR_TEXTO_MODELO: "${OCR_TEXTO_MODELO:-claude-haiku-4-5-20251001}"
+      OCR_EFFORT_EXTRAIR: "${OCR_EFFORT_EXTRAIR:-low}"
+      HTTPS_PROXY: http://docs-anthropic-proxy:3128
+    networks:
+      - docs_private
+      - docs_ai_private
+
+  docs-anthropic-proxy:
+    image: "${DOCSAPI_SQUID_IMAGE:?Informe imagem Squid aprovada e fixada por digest}"
+    restart: unless-stopped
+    volumes:
+      - ./proxy/squid.conf:/etc/squid/squid.conf:ro
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - docs_ai_private
+      - docs_ai_uplink
+
+networks:
+  docs_ai_private:
+    internal: true
+  docs_ai_uplink: {}
