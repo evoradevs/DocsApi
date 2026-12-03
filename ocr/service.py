@@ -15,6 +15,7 @@ from claude import Indisponivel
 from receita import campos_estruturados, mesma_leitura, processar
 
 MAX_BYTES = 8 * 1024 * 1024
+MAX_RECEITA_IMAGEM_BYTES = 15 * 1024 * 1024 // 2
 MAX_PAGES = 10
 MAX_TEXT_PER_PAGE = 12_000
 TIMEOUT = 25
@@ -92,7 +93,7 @@ def entrada_receita(body, op):
     if not isinstance(arquivo, str):
         raise ValueError()
     buffer = base64.b64decode(arquivo, validate=True)
-    limite = MAX_BYTES if mime == "application/pdf" else 15 * 1024 * 1024 // 2
+    limite = MAX_BYTES if mime == "application/pdf" else MAX_RECEITA_IMAGEM_BYTES
     if not 1 <= len(buffer) <= limite:
         raise OverflowError()
     assinatura = {"application/pdf": b"%PDF-", "image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}

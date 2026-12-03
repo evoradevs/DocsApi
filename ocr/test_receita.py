@@ -55,6 +55,15 @@ class ReceitaTest(unittest.TestCase):
                                                        "itens": [{"produto_da_lista": "Outro", "quantidade": 2}]}, {}))
         self.assertIsNone(retorno["resultado"]["itens"][0]["produto"])
 
+
+    def test_catalogo_com_nome_longo_preserva_correspondencia(self):
+        nome = "Produto " + "A" * 155
+        self.assertEqual(len(nome), 163)
+        retorno = self.avaliar("formato livre", op="extrair", contexto=[nome],
+                               cliente=lambda *args: ({"eh_receita": True,
+                                                       "itens": [{"produto_da_lista": nome.lower(), "quantidade": 2}]}, {}))
+        self.assertEqual(retorno["resultado"]["itens"][0]["produto"], nome)
+
 import base64
 import json
 import subprocess

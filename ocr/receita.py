@@ -98,8 +98,9 @@ def veredito(op, dados, contexto, uso):
             for i in lista_limitada(dados.get("itens"), 10):
                 if not isinstance(i, dict):
                     continue
-                rot = texto(i.get("produto_da_lista"))
-                itens.append({"texto": texto(i.get("texto"), 200), "produto": permitido.get((rot or "").lower()),
+                rotulo_lido = i.get("produto_da_lista")
+                chave = rotulo_lido.strip().lower() if isinstance(rotulo_lido, str) else ""
+                itens.append({"texto": texto(i.get("texto"), 200), "produto": permitido.get(chave),
                               "quantidade": inteiro(i.get("quantidade"))})
         pr = prescritor(dados.get("prescritor") if eh_receita is True else None)
         pr.pop("telefone")
